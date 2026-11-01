@@ -1,0 +1,2 @@
+# RoadMate
+RoadMate is a proposed mobile application intended to help vehicle owners deal with common vehicle-related difficulties, particularly those encountered while travelling. A user may face a flat tyre, battery trouble, overheating, or another issue in an unfamiliar place and may not know what to do next. RoadMate will bring practical self-help guidance and community assistance together in one platform.
