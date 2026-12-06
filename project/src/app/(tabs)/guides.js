@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -6,25 +6,27 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { COLORS, SPACING, RADIUS, FONT_SIZE } from '../../theme/tokens';
-import { GUIDES } from '../../data/staticData';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { COLORS, SPACING, RADIUS, FONT_SIZE } from "../../theme/tokens";
+import { GUIDES } from "../../data/staticData";
 
-const FILTER_CHIPS = ['Car', 'Motorcycle', 'Tyre', 'Battery', 'Engine'];
+const FILTER_CHIPS = ["All", "Car", "Motorcycle", "Tyre", "Battery", "Engine"];
 
 export default function GuidesListScreen() {
   const router = useRouter();
   const [guides, setGuides] = useState(GUIDES);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [tabMode, setTabMode] = useState('all'); // 'all' | 'saved'
-  const [selectedChip, setSelectedChip] = useState('Car');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [tabMode, setTabMode] = useState("all"); // 'all' | 'saved'
+  const [selectedChip, setSelectedChip] = useState("All");
 
   const toggleSaveOffline = (id) => {
     setGuides((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, savedOffline: !g.savedOffline } : g))
+      prev.map((g) =>
+        g.id === id ? { ...g, savedOffline: !g.savedOffline } : g,
+      ),
     );
   };
 
@@ -32,20 +34,22 @@ export default function GuidesListScreen() {
 
   const filteredGuides = useMemo(() => {
     return guides.filter((g) => {
-      if (tabMode === 'saved' && !g.savedOffline) return false;
+      if (tabMode === "saved" && !g.savedOffline) return false;
 
-      if (selectedChip === 'Car' || selectedChip === 'Motorcycle') {
+      if (selectedChip === "Car" || selectedChip === "Motorcycle") {
         const matchesVehicle =
           g.vehicleType === selectedChip ||
           g.vehicleTag.toLowerCase().includes(selectedChip.toLowerCase());
         if (!matchesVehicle) return false;
-      } else if (selectedChip) {
-        if (g.category.toLowerCase() !== selectedChip.toLowerCase()) return false;
+      } else if (selectedChip !== "All") {
+        if (g.category.toLowerCase() !== selectedChip.toLowerCase())
+          return false;
       }
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const hay = `${g.title} ${g.summary} ${g.category} ${g.vehicleTag}`.toLowerCase();
+        const hay =
+          `${g.title} ${g.summary} ${g.category} ${g.vehicleTag}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -90,14 +94,14 @@ export default function GuidesListScreen() {
             <Pressable
               style={[
                 styles.segmentBtn,
-                tabMode === 'all' && styles.segmentBtnActive,
+                tabMode === "all" && styles.segmentBtnActive,
               ]}
-              onPress={() => setTabMode('all')}
+              onPress={() => setTabMode("all")}
             >
               <Text
                 style={[
                   styles.segmentText,
-                  tabMode === 'all' && styles.segmentTextActive,
+                  tabMode === "all" && styles.segmentTextActive,
                 ]}
               >
                 All Guides
@@ -106,14 +110,14 @@ export default function GuidesListScreen() {
             <Pressable
               style={[
                 styles.segmentBtn,
-                tabMode === 'saved' && styles.segmentBtnActive,
+                tabMode === "saved" && styles.segmentBtnActive,
               ]}
-              onPress={() => setTabMode('saved')}
+              onPress={() => setTabMode("saved")}
             >
               <Text
                 style={[
                   styles.segmentText,
-                  tabMode === 'saved' && styles.segmentTextActive,
+                  tabMode === "saved" && styles.segmentTextActive,
                 ]}
               >
                 Saved / Offline
@@ -134,7 +138,9 @@ export default function GuidesListScreen() {
                   style={[styles.chip, active && styles.chipActive]}
                   onPress={() => setSelectedChip(chip)}
                 >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                  <Text
+                    style={[styles.chipText, active && styles.chipTextActive]}
+                  >
                     {chip}
                   </Text>
                 </Pressable>
@@ -155,7 +161,7 @@ export default function GuidesListScreen() {
                     <View
                       style={[
                         styles.tagPill,
-                        guide.vehicleType === 'Motorcycle'
+                        guide.vehicleType === "Motorcycle"
                           ? styles.tagAccent
                           : styles.tagPrimary,
                       ]}
@@ -163,7 +169,7 @@ export default function GuidesListScreen() {
                       <Text
                         style={[
                           styles.tagText,
-                          guide.vehicleType === 'Motorcycle'
+                          guide.vehicleType === "Motorcycle"
                             ? styles.tagTextAccent
                             : styles.tagTextPrimary,
                         ]}
@@ -187,11 +193,15 @@ export default function GuidesListScreen() {
                   ]}
                   onPress={() => toggleSaveOffline(guide.id)}
                   accessibilityLabel={
-                    guide.savedOffline ? 'Saved offline' : 'Save offline'
+                    guide.savedOffline ? "Saved offline" : "Save offline"
                   }
                 >
                   <MaterialCommunityIcons
-                    name={guide.savedOffline ? 'bookmark-check' : 'bookmark-plus-outline'}
+                    name={
+                      guide.savedOffline
+                        ? "bookmark-check"
+                        : "bookmark-plus-outline"
+                    }
                     size={20}
                     color={
                       guide.savedOffline
@@ -246,18 +256,18 @@ const styles = StyleSheet.create({
   },
   headerBlock: { gap: SPACING.md },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   pageTitle: {
     fontSize: FONT_SIZE.headlineMobile,
-    fontWeight: '700',
+    fontWeight: "700",
     color: COLORS.onSurface,
   },
   offlinePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: SPACING.xs,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
@@ -266,7 +276,7 @@ const styles = StyleSheet.create({
   },
   offlinePillText: {
     fontSize: FONT_SIZE.labelSm,
-    fontWeight: '600',
+    fontWeight: "600",
     color: COLORS.onSuccessContainer,
   },
   searchWrap: {
@@ -275,19 +285,19 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.outline,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingLeft: SPACING.md,
   },
   searchInput: {
     flex: 1,
-    height: '100%',
+    height: "100%",
     paddingHorizontal: SPACING.sm,
     fontSize: FONT_SIZE.bodyMd,
     color: COLORS.onSurface,
   },
   segmentedBox: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: SPACING.xs,
     padding: SPACING.xs,
     borderRadius: RADIUS.md,
@@ -299,16 +309,16 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: SPACING.touchMin,
     borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   segmentBtnActive: { backgroundColor: COLORS.primary },
   segmentText: {
     fontSize: FONT_SIZE.labelMd,
-    fontWeight: '500',
+    fontWeight: "500",
     color: COLORS.onSurfaceVariant,
   },
-  segmentTextActive: { color: COLORS.onPrimary, fontWeight: '600' },
+  segmentTextActive: { color: COLORS.onPrimary, fontWeight: "600" },
   chipsRow: { gap: SPACING.sm },
   chip: {
     minHeight: SPACING.touchMin,
@@ -317,8 +327,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.outline,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   chipActive: {
     backgroundColor: COLORS.primary,
@@ -326,7 +336,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: FONT_SIZE.labelMd,
-    fontWeight: '500',
+    fontWeight: "500",
     color: COLORS.onSurfaceVariant,
   },
   chipTextActive: { color: COLORS.onPrimary },
@@ -340,17 +350,17 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   cardTop: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
     gap: SPACING.sm,
   },
   cardMainPressable: { flex: 1, gap: SPACING.xs },
   badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: SPACING.sm,
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
   },
   tagPill: {
     paddingHorizontal: SPACING.sm,
@@ -359,7 +369,7 @@ const styles = StyleSheet.create({
   },
   tagPrimary: { backgroundColor: COLORS.primaryContainer },
   tagAccent: { backgroundColor: COLORS.accentContainer },
-  tagText: { fontSize: FONT_SIZE.labelSm, fontWeight: '600' },
+  tagText: { fontSize: FONT_SIZE.labelSm, fontWeight: "600" },
   tagTextPrimary: { color: COLORS.primary },
   tagTextAccent: { color: COLORS.onAccentContainer },
   metaTime: {
@@ -368,7 +378,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: FONT_SIZE.titleMd,
-    fontWeight: '600',
+    fontWeight: "600",
     color: COLORS.onSurface,
   },
   cardSummary: {
@@ -379,8 +389,8 @@ const styles = StyleSheet.create({
     width: SPACING.touchMin,
     height: SPACING.touchMin,
     borderRadius: RADIUS.full,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   bookmarkSaved: { backgroundColor: COLORS.successContainer },
   bookmarkUnsaved: {
@@ -392,18 +402,18 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.outline,
     paddingTop: SPACING.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   footerSavedWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: SPACING.xs,
   },
   footerSavedText: {
     fontSize: FONT_SIZE.labelSm,
-    fontWeight: '600',
+    fontWeight: "600",
     color: COLORS.success,
   },
   footerPrompt: {
@@ -411,14 +421,14 @@ const styles = StyleSheet.create({
     color: COLORS.onSurfaceMuted,
   },
   readStepsBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: SPACING.xs,
     minHeight: 36,
   },
   readStepsText: {
     fontSize: FONT_SIZE.labelMd,
-    fontWeight: '600',
+    fontWeight: "600",
     color: COLORS.primary,
   },
 });
