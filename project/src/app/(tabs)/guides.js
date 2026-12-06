@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   View,
   Text,
@@ -12,6 +12,10 @@ import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { COLORS, SPACING, RADIUS, FONT_SIZE } from "../../theme/tokens";
 import { GUIDES } from "../../data/staticData";
+import {
+  getSavedGuideIds,
+  toggleSavedGuideId,
+} from "../../utils/offlineStorage";
 
 const FILTER_CHIPS = ["All", "Car", "Motorcycle", "Tyre", "Battery", "Engine"];
 
@@ -22,10 +26,28 @@ export default function GuidesListScreen() {
   const [tabMode, setTabMode] = useState("all"); // 'all' | 'saved'
   const [selectedChip, setSelectedChip] = useState("All");
 
-  const toggleSaveOffline = (id) => {
+  useEffect(() => {
+    let active = true;
+    getSavedGuideIds().then((ids) => {
+      if (active) {
+        setGuides(
+          GUIDES.map((g) => ({
+            ...g,
+            savedOffline: ids.includes(g.id),
+          })),
+        );
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleSaveOffline = async (id) => {
+    const updatedIds = await toggleSavedGuideId(id);
     setGuides((prev) =>
       prev.map((g) =>
-        g.id === id ? { ...g, savedOffline: !g.savedOffline } : g,
+        g.id === id ? { ...g, savedOffline: updatedIds.includes(id) } : g,
       ),
     );
   };
